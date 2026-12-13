@@ -30,7 +30,9 @@
       color: var(--text);
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
-      cursor: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      body { cursor: none; }
     }
 
     /* ── CURSOR ── */
@@ -53,6 +55,9 @@
       z-index: 9998;
       transform: translate(-50%,-50%);
       opacity: 0.6;
+    }
+    @media (hover: none), (pointer: coarse) {
+      .cursor-dot, .cursor-ring { display: none; }
     }
     body:has(a:hover) .cursor-dot,
     body:has(button:hover) .cursor-dot { width:14px; height:14px; }
@@ -616,8 +621,8 @@
         <div class="corner bl"></div>
         <div class="corner br"></div>
         <div class="avatar-inner">
-          <img id="profilePic" src="sakthi img.jpeg" alt="Sakthi profile" class="profile-pic">
-          <div class="avatar-initials">SS</div>
+          <img id="profilePic" src="" alt="Sakthi profile" class="profile-pic" style="display:none">
+          <div class="avatar-initials" id="avatarInitials">SS</div>
           <div class="avatar-info">
             <h3>Sakthivel S.</h3>
             <p>ENGINEERING STUDENT</p>
@@ -736,19 +741,16 @@
         <p>Library Management System in Python is a simple application used to manage books, issue and return records, and library data efficiently. It provides an organized and user-friendly system for handling daily library operations. 📚✨.</p>
         <div class="project-tags">
           <span class="tag">Python</span>
-          
         </div>
       </div>
-    </div>
-     <div class="project-card reveal">
-        <div class="project-num">02 — PROJECT</div>
+      <div class="project-card reveal">
+        <div class="project-num">03 — PROJECT</div>
         <h3>smart-bike-buying-web-site</h3>
         <p>Smart Bike Buying Website is a web platform that helps users compare and choose the best bike based on their needs. It offers a simple and user-friendly bike-buying experience. 🏍️✨.</p>
         <div class="project-tags">
           <span class="tag">HTML</span>
           <span class="tag">CSS</span>
-          <span class="tag">Java script</span>
-          
+          <span class="tag">JavaScript</span>
         </div>
       </div>
     </div>
@@ -888,15 +890,39 @@
     // ── PROFILE UPLOAD (preview + persist locally)
     (function(){
       const profilePic = document.getElementById('profilePic');
+      const avatarInitials = document.getElementById('avatarInitials');
       const uploadInput = document.getElementById('profileUpload');
       const removeBtn = document.getElementById('removeProfile');
       const STORAGE_KEY = 'profileImage';
 
+      function showFallback(){
+        if(profilePic) profilePic.style.display = 'none';
+        if(avatarInitials) avatarInitials.style.opacity = '0.35';
+      }
+
+      function showImage(src){
+        if(profilePic){
+          profilePic.src = src;
+          profilePic.style.display = 'block';
+        }
+        if(avatarInitials) avatarInitials.style.opacity = '0.15';
+      }
+
       function loadProfileImage(){
         try{
           const data = localStorage.getItem(STORAGE_KEY);
-          if(data && profilePic) profilePic.src = data;
-        }catch(e){ /* ignore */ }
+          if(data){
+            showImage(data);
+          }else{
+            showFallback();
+          }
+        }catch(e){
+          showFallback();
+        }
+      }
+
+      if(profilePic){
+        profilePic.addEventListener('error', showFallback);
       }
 
       if(uploadInput){
@@ -905,7 +931,7 @@
           if(!file) return;
           const reader = new FileReader();
           reader.onload = () => {
-            if(profilePic) profilePic.src = reader.result;
+            showImage(reader.result);
             try{ localStorage.setItem(STORAGE_KEY, reader.result); }catch(e){}
           };
           reader.readAsDataURL(file);
@@ -915,7 +941,7 @@
       if(removeBtn){
         removeBtn.addEventListener('click', ()=>{
           try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
-          if(profilePic) profilePic.src = 'sakthi img.jpeg';
+          showFallback();
         });
       }
 
